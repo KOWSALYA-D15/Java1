@@ -1,0 +1,473 @@
+package kowsi;
+
+public class Property {
+
+	   private String name;
+
+	    private String address;
+
+
+
+	    public Property(String name, String address) {
+
+	        this.name = name;
+
+	        this.address = address;
+
+	    }
+
+
+
+	    public String getName() { return name; }
+
+	    public String getAddress() { return address; }
+
+	}
+
+
+
+
+
+
+package kowsi;
+
+
+
+public class Unit {
+
+		    private String unitNumber;
+
+	    private boolean isOccupied = false;
+
+
+
+	    public Unit(String unitNumber) {
+
+	        this.unitNumber = unitNumber;
+
+	    }
+
+
+
+	    public boolean isOccupied() { return isOccupied; }
+
+	    public void setOccupied(boolean status) { isOccupied = status; }
+
+	    public String getUnitNumber() { return unitNumber; }
+
+	}
+
+
+
+
+
+package kowsi;
+
+
+
+public class Tenant {
+
+	
+
+	    private String name;
+
+	    private String contact;
+
+
+
+	    public Tenant(String name, String contact) {
+
+	        this.name = name;
+
+	        this.contact = contact;
+
+	    }
+
+
+
+	    public String getName() { return name; }
+
+	    public String getContact() { return contact; }
+
+	}
+
+
+
+package kowsi;
+
+
+
+public class Lease {
+
+	
+
+	    private Unit unit;
+
+	    private Tenant tenant;
+
+	    private double rentAmount;
+
+	    private boolean isActive = false;
+
+
+
+	    public Lease(Unit unit, Tenant tenant, double rentAmount) {
+
+	        this.unit = unit;
+
+	        this.tenant = tenant;
+
+	        this.rentAmount = rentAmount;
+
+	    }
+
+
+
+	    public void activateLease() {
+
+	        if (!unit.isOccupied()) {
+
+	            unit.setOccupied(true);
+
+	            isActive = true;
+
+	        }
+
+	    }
+
+
+
+	    public boolean isActive() { return isActive; }
+
+	    public double getRentAmount() { return rentAmount; }
+
+	}
+
+
+
+package kowsi;
+
+
+
+public class RentInvoice {
+
+	
+
+	    private Lease lease;
+
+	    private boolean isPaid = false;
+
+	    private double penalty = 0;
+
+
+
+	    public RentInvoice(Lease lease) {
+
+	        this.lease = lease;
+
+	    }
+
+
+
+	    public void applyPenalty(double amount) { penalty = amount; }
+
+	    public double getTotalDue() { return lease.getRentAmount() + penalty; }
+
+	    public void markPaid() { isPaid = true; }
+
+	    public boolean isPaid() { return isPaid; }
+
+	}
+
+
+
+
+
+
+
+
+
+package kowsi;
+
+
+
+public class Payment {
+
+	
+
+	    private RentInvoice invoice;
+
+	    private double amount;
+
+
+
+	    public Payment(RentInvoice invoice, double amount) {
+
+	        this.invoice = invoice;
+
+	        this.amount = amount;
+
+	        invoice.markPaid();
+
+	    }
+
+
+
+	    public double getAmount() { return amount; }
+
+	}
+
+
+
+package kowsi;
+
+
+
+public class MaintenanceRequest {
+
+	
+
+	    private Unit unit;
+
+	    private Tenant tenant;
+
+	    private String issue;
+
+	    private String status = "Open";
+
+
+
+	    public MaintenanceRequest(Unit unit, Tenant tenant, String issue) {
+
+	        this.unit = unit;
+
+	        this.tenant = tenant;
+
+	        this.issue = issue;
+
+	    }
+
+
+
+	    public void resolve() { status = "Resolved"; }
+
+	    public String getStatus() { return status; }
+
+	}
+
+
+
+package kowsi;
+
+
+
+
+
+	import java.util.*;
+
+
+
+	public class Main {
+
+	    public static void main(String[] args) {
+
+	        Scanner sc = new Scanner(System.in);
+
+	        List<Unit> units = new ArrayList<>();
+
+	        List<Tenant> tenants = new ArrayList<>();
+
+	        List<Lease> leases = new ArrayList<>();
+
+
+
+	        while (true) {
+
+	            System.out.println("\n--- Real Estate Menu ---");
+
+	            System.out.println("1. Add Unit");
+
+	            System.out.println("2. Add Tenant");
+
+	            System.out.println("3. Create Lease");
+
+	            System.out.println("4. Generate Invoice");
+
+	            System.out.println("5. Record Payment");
+
+	            System.out.println("6. Exit");
+
+	            System.out.print("Choose: ");
+
+	            int choice = sc.nextInt();
+
+	            sc.nextLine();
+
+
+
+	            switch (choice) {
+
+	                case 1:
+
+	                    System.out.print("Unit Number: ");
+
+	                    String unitNum = sc.nextLine();
+
+	                    units.add(new Unit(unitNum));
+
+	                    break;
+
+	                case 2:
+
+	                    System.out.print("Tenant Name: ");
+
+	                    String name = sc.nextLine();
+
+	                    System.out.print("Contact: ");
+
+	                    String contact = sc.nextLine();
+
+	                    tenants.add(new Tenant(name, contact));
+
+	                    break;
+
+	                case 3:
+
+	                    System.out.print("Unit Index: ");
+
+	                    int uIdx = sc.nextInt();
+
+	                    System.out.print("Tenant Index: ");
+
+	                    int tIdx = sc.nextInt();
+
+	                    System.out.print("Rent Amount: ");
+
+	                    double rent = sc.nextDouble();
+
+	                    Lease lease = new Lease(units.get(uIdx), tenants.get(tIdx), rent);
+
+	                    lease.activateLease();
+
+	                    leases.add(lease);
+
+	                    break;
+
+	                case 4:
+
+	                    System.out.print("Lease Index: ");
+
+	                    int lIdx = sc.nextInt();
+
+	                    RentInvoice invoice = new RentInvoice(leases.get(lIdx));
+
+	                    System.out.print("Apply Penalty? (y/n): ");
+
+	                    if (sc.next().equalsIgnoreCase("y")) {
+
+	                        System.out.print("Penalty Amount: ");
+
+	                        invoice.applyPenalty(sc.nextDouble());
+
+	                    }
+
+	                    System.out.println("Total Due: " + invoice.getTotalDue());
+
+	                    break;
+
+	                case 5:
+
+	                    System.out.print("Lease Index: ");
+
+	                    int pIdx = sc.nextInt();
+
+	                    RentInvoice inv = new RentInvoice(leases.get(pIdx));
+
+	                    System.out.print("Payment Amount: ");
+
+	                    double amt = sc.nextDouble();
+
+	                    new Payment(inv, amt);
+
+	                    System.out.println("Payment Recorded.");
+
+	                    break;
+
+	                case 6:
+
+	                    System.out.println("Exiting...");
+
+	                    return;
+
+	            }
+
+	        }
+
+	    }
+
+	}
+
+OUTPUT:
+
+Real Estate Menu
+1. Add Unit
+2. Add Tenant
+3. Create Lease
+4. Generate Invoice
+5. Record Payment
+6. Exit
+Choose: 1
+Unit Number: A101
+Real Estate Meriu
+1. Add Unit
+2. Add Tenant
+3. Create Lease
+4. Generate Invoice
+5. Record Payment
+6. Fxit
+Choose: 2
+Tenant Name: Sachu
+Contact: 6/89056734
+Real Estate Menu
+1. Add Unit
+2. Add Tenant
+3. Create Lease
+4. Generale Invoice
+5. Record Payment
+6. Exit
+Choose: 3
+Unit Index:
+Tenant Index: B
+Rent Amount: 12000
+Real Estate Menu
+1. Add Unit
+2. Add Tenant
+3. Create Lease
+4. Generate Invoice
+5. Record Payment
+6. Exit
+Choose: 4
+Lease Index:
+Apply Penalty? (y/n): y
+Penalty Anount: 500
+Total Due: 12500.0
+Real Estate Menu
+1. Add Unit
+2. Add Tenant
+3. Create lease
+4. Generate Invoice
+5. Record Payment
+6. Exit
+Choose: 5
+Lease Index:
+Payment Amount: 17500
+Payment Recorded.
+Real Estate Menu
+1. Add Unit
+2. Add Tenant
+3. Create Lease
+4. Generate Invoice
+5. Record Payment
+6. Exit
+Choose: 6
+Exiting.
